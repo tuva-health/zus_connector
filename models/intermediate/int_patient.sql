@@ -3,9 +3,11 @@ with base as (
         zp.upid as person_id
         , zp.id as patient_id
         , zp.name_given_1 as first_name
+        , zp.name_given_2 as middle_name
         , zp.name_family as last_name
         , zp.gender as sex
         , zp.race
+        , zp.ethnicity
         , zp.birth_date
         , null as social_security_number
         , zpa.line_1 as address
@@ -28,9 +30,12 @@ select
       cast(person_id as {{ dbt.type_string() }}) as person_id
     , cast(patient_id as {{ dbt.type_string() }}) as patient_id
     , cast(first_name as {{ dbt.type_string() }}) as first_name
+    , cast(middle_name as {{ dbt.type_string() }}) as middle_name
     , cast(last_name as {{ dbt.type_string() }}) as last_name
+    , cast(null as {{ dbt.type_string() }}) as name_suffix
     , cast(sex as {{ dbt.type_string() }}) as sex
     , cast(race as {{ dbt.type_string() }}) as race
+    , cast(ethnicity as {{ dbt.type_string() }}) as ethnicity
     , cast(birth_date as date) as birth_date
     , cast(death_date as date) as death_date
     , cast(death_flag as {{ dbt.type_int() }}) as death_flag
@@ -43,6 +48,7 @@ select
     , cast(latitude as {{ dbt.type_float() }}) as latitude
     , cast(longitude as {{ dbt.type_float() }}) as longitude
     , cast(phone as {{ dbt.type_string() }}) as phone
+    , cast(null as {{ dbt.type_string() }}) as email
     , cast(data_source as {{ dbt.type_string() }}) as data_source
     , cast(null as {{ dbt.type_string() }}) as file_name
     -- Tuva dedups patients by ingest_datetime, so setting it only on rows with a death date makes Tuva prefer those rows

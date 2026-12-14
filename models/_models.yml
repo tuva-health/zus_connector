@@ -128,8 +128,8 @@ models:
           terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: attending_provider_name
         description: '{{ doc("attending_provider_name") }}'
-      - name: facility_id
-        description: '{{ doc("facility_id") }}'
+      - name: facility_npi
+        description: '{{ doc("facility_npi") }}'
       - name: facility_name
         description: '{{ doc("facility_name") }}'
         meta:

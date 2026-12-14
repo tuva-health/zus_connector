@@ -29,7 +29,7 @@ with attending_provider as (
         , coalesce(name_given_1 || ' ', '') ||
           coalesce(name_given_2 || ' ', '') ||
           coalesce(name_family, '') as attending_provider_name
-        , e.location_id as facility_id
+        , e.location_id as facility_npi
         , zl.name as facility_name
         , 'zus' as data_source
     from {{ ref('stg_zus_encounter') }} as e
@@ -61,7 +61,7 @@ select
     , cast(discharge_disposition_description as {{ dbt.type_string() }}) as discharge_disposition_description
     , cast(attending_provider_id as {{ dbt.type_string() }}) as attending_provider_id
     , cast(attending_provider_name as {{ dbt.type_string() }}) as attending_provider_name
-    , cast(facility_id as {{ dbt.type_string() }}) as facility_id
+    , cast(facility_npi as {{ dbt.type_string() }}) as facility_npi
     , cast(facility_name as {{ dbt.type_string() }}) as facility_name
     , cast(null as {{ dbt.type_string() }}) as primary_diagnosis_code_type
     , cast(null as {{ dbt.type_string() }}) as primary_diagnosis_code
@@ -72,7 +72,7 @@ select
     , cast(null as {{ dbt.type_numeric() }}) as paid_amount
     , cast(null as {{ dbt.type_numeric() }}) as allowed_amount
     , cast(null as {{ dbt.type_numeric() }}) as charge_amount
-    , cast(null as {{ dbt.type_string() }}) as data_source
+    , cast(data_source as {{ dbt.type_string() }}) as data_source
     , cast(null as {{ dbt.type_string() }}) as file_name
     , cast(null as {{ dbt.type_timestamp() }}) as ingest_datetime
 from base
