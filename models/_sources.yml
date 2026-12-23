@@ -9,6 +9,7 @@ sources:
       - name: condition_category
       - name: condition_code
       - name: condition_code_coding
+      - name: diagnostic_report
       - name: encounter_diagnosis
       - name: encounter_hospitalization_discharge_disposition_coding
       - name: encounter_participant_type_coding

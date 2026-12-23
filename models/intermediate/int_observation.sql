@@ -1,4 +1,4 @@
-with base as (
+with observations as (
     select
         id as observation_id
         , upid as person_id
@@ -59,6 +59,65 @@ with base as (
         , null as file_name
         , null as ingest_datetime
     from {{ ref('stg_zus_observation') }}
+)
+
+/*
+Non-lab DiagnosticReports (imaging and other reports, e.g. mammography LOINCs).
+Lab reports are left out: their results already arrive as laboratory
+Observations, and a result-less report row would read as a missing result.
+They land in observation, never lab_result, because observation_type is never
+'laboratory'. effective[x] is the study date; issued is the fallback.
+A report has one row per qualifying code, so observation_id is the report id,
+'|', code type, '|', code. FHIR ids never contain '|': split_part(observation_id,
+'|', 1) gives back the report id.
+*/
+, diagnostic_reports as (
+    select
+        id || '|' || code_type || '|' || code as observation_id
+        , upid as person_id
+        , subject_patient_id as patient_id
+        , encounter_id
+        , null as panel_id
+        , coalesce(effective_datetime, issued) as observation_date
+        , coalesce(effective_datetime, issued) as collection_date
+        , coalesce(issued, effective_datetime) as result_date
+        , case
+            when is_imaging = 1 then 'imaging'
+            else 'diagnostic-report'
+        end as observation_type
+        , code_type as source_code_type
+        , code_display as source_description
+        , null as accession_number
+        , status
+        , code as source_code
+        , code_type as normalized_code_type
+        , code as normalized_code
+        , null as normalized_description
+        , null as normalized_component
+        , null as result
+        , null as source_units
+        , null as source_reference_range_low
+        , null as source_reference_range_high
+        , null as normalized_units
+        , null as normalized_reference_range_low
+        , null as normalized_reference_range_high
+        , null as source_abnormal_flag
+        , null as normalized_abnormal_flag
+        , null as specimen
+        , null as ordering_practitioner_id
+        , 'zus' as data_source
+        , null as file_name
+        , null as ingest_datetime
+    from {{ ref('stg_zus_diagnostic_report') }}
+    where is_lab = 0
+      and code is not null
+      and coalesce(status, '') not in ('entered-in-error', 'cancelled')
+)
+
+, base as (
+    select * from observations
+    union all
+    select * from diagnostic_reports
 )
 
 select
